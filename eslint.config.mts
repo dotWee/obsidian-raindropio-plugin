@@ -1,3 +1,4 @@
+/// <reference types="node" />
 import obsidianmd from "eslint-plugin-obsidianmd";
 import globals from "globals";
 import { globalIgnores, defineConfig } from "eslint/config";
@@ -41,4 +42,10 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	{
+		rules: {
+			// Obsidian 1.16 deprecates Node.instanceOf() and documents instanceof as cross-window safe.
+			"obsidianmd/prefer-instanceof": "warn",
+		},
+	},
 );

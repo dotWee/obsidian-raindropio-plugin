@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-raindropio-plugin",
-	"version": "1.0.5",
+	"version": "1.0.6",
 	"description": "Browse Raindrop.io links in notes with note-aware and configurable search filters.",
 	"main": "main.js",
 	"type": "module",
@@ -41,17 +41,17 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@types/jest": "^30.0.0",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"esbuild": "0.28.2",
-		"eslint": "^10.15.0",
+		"eslint": "^10.17.0",
 		"eslint-plugin-obsidianmd": "0.6.0",
-		"globals": "17.14.0",
+		"globals": "17.15.0",
 		"jest": "^30.5.2",
 		"jest-environment-jsdom": "^30.5.2",
 		"jiti": "2.7.0",
 		"obsidian": "latest",
 		"ts-jest": "^29.4.15",
-		"typescript": "^7.0.2",
-		"typescript-eslint": "8.74.0"
+		"typescript": "^6.0.3",
+		"typescript-eslint": "8.75.0"
 	}
 }
