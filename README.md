@@ -9,7 +9,7 @@
 
 Browse Raindrop.io links in notes with note-aware and configurable search filters.
 
-The plugin uses a Raindrop.io access token and the official Raindrop.io REST API. OAuth is planned for a later release.
+The plugin uses a Raindrop.io access token and the official Raindrop.io REST API. OAuth is planned for a later release. It requires Obsidian 1.13.0 or newer.
 
 ![Screenshot](./.github/assets/Screenshot.png)
 

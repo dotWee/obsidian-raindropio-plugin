@@ -37,7 +37,7 @@ describe("Raindrop.io secret storage", () => {
 		plugin.settings = { ...DEFAULT_SETTINGS, accessTokenSecretId: "shared-raindrop-token" };
 
 		await expect(plugin.getAccessToken()).resolves.toBe("stored-token");
-		expect(plugin.app.secretStorage.getSecret).toHaveBeenCalledWith("shared-raindrop-token");
+		expect(plugin.app.secretStorage.getSecret.mock.calls).toEqual([["shared-raindrop-token"]]);
 	});
 
 	it("migrates a legacy token into Obsidian secret storage", async () => {
@@ -52,7 +52,9 @@ describe("Raindrop.io secret storage", () => {
 
 		await plugin.loadSettings();
 
-		expect(plugin.app.secretStorage.setSecret).toHaveBeenCalledWith(RAINDROP_ACCESS_TOKEN_SECRET_ID, "legacy-token");
+		expect(plugin.app.secretStorage.setSecret.mock.calls).toEqual([
+			[RAINDROP_ACCESS_TOKEN_SECRET_ID, "legacy-token"],
+		]);
 		expect(plugin.settings).toEqual<RaindropViewSettings>({
 			...DEFAULT_SETTINGS,
 			accessTokenSecretId: RAINDROP_ACCESS_TOKEN_SECRET_ID,
