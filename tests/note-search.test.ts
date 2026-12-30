@@ -22,4 +22,24 @@ describe("buildNoteRaindropSearch", () => {
 			tagCount: 0,
 		});
 	});
+
+	it("returns a single filter without match:OR", () => {
+		const metadata: CachedMetadata = {
+			tags: [{ tag: "#docs", position: { start: { line: 0, col: 0, offset: 0 }, end: { line: 0, col: 5, offset: 5 } } }],
+		};
+
+		expect(buildNoteRaindropSearch("Just a tag", metadata)).toEqual({
+			query: "#docs",
+			urlCount: 0,
+			tagCount: 1,
+		});
+	});
+
+	it("quotes multi-word note tags", () => {
+		const metadata: CachedMetadata = {
+			frontmatter: { tags: ["read later"] },
+		};
+
+		expect(buildNoteRaindropSearch("", metadata).query).toBe('#"read later"');
+	});
 });

@@ -76,6 +76,31 @@ describe("parseRaindropBlock", () => {
 		expect(parsed.options.showFields).toBeUndefined();
 		expect(parsed.warnings).toHaveLength(1);
 	});
+
+	it("accepts the collectionId alias and ignores comments or blank lines", () => {
+		const parsed = parseRaindropBlock(`
+			# ignored
+			collectionId: 7
+
+			not-a-pair
+			search: plugin
+		`);
+
+		expect(parsed.options.collectionId).toBe(7);
+		expect(parsed.options.search).toBe("plugin");
+		expect(parsed.warnings).toEqual([]);
+	});
+
+	it("warns when collection is not a number", () => {
+		const parsed = parseRaindropBlock("collection: inbox");
+
+		expect(parsed.options.collectionId).toBeUndefined();
+		expect(parsed.warnings).toEqual(["Invalid `collection`; using the default collection."]);
+	});
+
+	it("floors fractional limits", () => {
+		expect(parseRaindropBlock("limit: 12.9").options.limit).toBe(12);
+	});
 });
 
 describe("resolveRaindropDisplayFields", () => {

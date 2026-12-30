@@ -67,4 +67,17 @@ describe("Raindrop.io secret storage", () => {
 		expect(plugin.saveData).toHaveBeenCalledWith(plugin.settings);
 		expect(plugin.saveData.mock.calls[0]?.[0]).not.toHaveProperty("accessToken");
 	});
+
+	it("falls back to defaults for invalid persisted values", async () => {
+		const plugin = createPlugin({
+			defaultLimit: 0,
+			tagClickBehavior: "open-link",
+		});
+
+		await plugin.loadSettings();
+
+		expect(plugin.settings.defaultLimit).toBe(1);
+		expect(plugin.settings.tagClickBehavior).toBe("obsidian-search");
+		expect(plugin.settings.displayFields).toEqual(DEFAULT_DISPLAY_FIELDS);
+	});
 });

@@ -30,6 +30,8 @@
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
 		"lint": "eslint .",
 		"test": "jest",
+		"test:unit": "jest --testPathIgnorePatterns=/tests/e2e/",
+		"test:e2e": "jest tests/e2e",
 		"test:watch": "jest --watch"
 	},
 	"keywords": [
