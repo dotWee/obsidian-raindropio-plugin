@@ -11,14 +11,21 @@ describe("plugin load e2e", () => {
 			settingTabs: unknown[];
 			ribbonIcons: { title: string }[];
 			codeBlockProcessors: Map<string, unknown>;
+			editorSuggests: unknown[];
 		};
 
-		expect(Array.from(plugin.commands.keys())).toEqual(["open-raindrop-view", "refresh-raindrop-view"]);
+		expect(Array.from(plugin.commands.keys())).toEqual([
+			"open-raindrop-view",
+			"refresh-raindrop-view",
+			"insert-raindrop-collection",
+		]);
 		expect(plugin.commands.get("open-raindrop-view")?.name).toBe("Open explorer");
 		expect(plugin.commands.get("refresh-raindrop-view")?.name).toBe("Refresh explorer");
+		expect(plugin.commands.get("insert-raindrop-collection")?.name).toBe("Insert collection");
 		expect(plugin.settingTabs).toHaveLength(1);
 		expect(plugin.ribbonIcons[0]?.title).toBe("Open explorer");
 		expect(plugin.codeBlockProcessors.has(RAINDROP_CODE_BLOCK)).toBe(true);
+		expect(plugin.editorSuggests).toHaveLength(1);
 		expect(registeredIcons.has(RAINDROP_BRAND_ICON_ID)).toBe(true);
 		expect(registeredIcons.has(RAINDROP_FAVICON_ICON_ID)).toBe(true);
 

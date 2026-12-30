@@ -18,6 +18,7 @@ export type RequestUrlHandler = (request: RequestUrlParam | string) => Promise<R
 
 export const notices: string[] = [];
 export const registeredIcons = new Map<string, string>();
+export const openedSuggestModals: FuzzySuggestModal<unknown>[] = [];
 
 let requestUrlHandler: RequestUrlHandler | null = null;
 
@@ -28,6 +29,7 @@ export function setRequestUrlHandler(handler: RequestUrlHandler | null): void {
 export function resetObsidianMock(): void {
 	notices.length = 0;
 	registeredIcons.clear();
+	openedSuggestModals.length = 0;
 	requestUrlHandler = null;
 }
 
@@ -96,8 +98,104 @@ export class TFile {
 	stat = { ctime: 0, mtime: 0, size: 0 };
 }
 
+export interface EditorPosition {
+	line: number;
+	ch: number;
+}
+
+function positionToOffset(value: string, position: EditorPosition): number {
+	const lines = value.split("\n");
+	let offset = 0;
+	for (let line = 0; line < position.line; line += 1) {
+		offset += (lines[line] ?? "").length + 1;
+	}
+	return offset + position.ch;
+}
+
+function offsetToPosition(value: string, offset: number): EditorPosition {
+	const clamped = Math.max(0, Math.min(offset, value.length));
+	const before = value.slice(0, clamped);
+	const lines = before.split("\n");
+	return {
+		line: lines.length - 1,
+		ch: lines[lines.length - 1]?.length ?? 0,
+	};
+}
+
+export class Editor {
+	value = "";
+	cursor: EditorPosition = { line: 0, ch: 0 };
+	selection: { from: EditorPosition; to: EditorPosition } | null = null;
+
+	constructor(value = "") {
+		this.setValue(value);
+	}
+
+	getValue(): string {
+		return this.value;
+	}
+
+	setValue(content: string): void {
+		this.value = content;
+		this.cursor = { line: 0, ch: 0 };
+		this.selection = null;
+	}
+
+	lineCount(): number {
+		return this.value.split("\n").length;
+	}
+
+	lastLine(): number {
+		return this.lineCount() - 1;
+	}
+
+	getLine(line: number): string {
+		return this.value.split("\n")[line] ?? "";
+	}
+
+	getCursor(): EditorPosition {
+		return { ...this.cursor };
+	}
+
+	setCursor(pos: EditorPosition | number, ch?: number): void {
+		this.cursor = typeof pos === "number" ? { line: pos, ch: ch ?? 0 } : { ...pos };
+		this.selection = null;
+	}
+
+	somethingSelected(): boolean {
+		return this.selection !== null;
+	}
+
+	getSelection(): string {
+		if (!this.selection) return "";
+		return this.getRange(this.selection.from, this.selection.to);
+	}
+
+	getRange(from: EditorPosition, to: EditorPosition): string {
+		return this.value.slice(positionToOffset(this.value, from), positionToOffset(this.value, to));
+	}
+
+	replaceSelection(replacement: string): void {
+		if (!this.selection) {
+			this.replaceRange(replacement, this.cursor);
+			return;
+		}
+
+		this.replaceRange(replacement, this.selection.from, this.selection.to);
+	}
+
+	replaceRange(replacement: string, from: EditorPosition, to?: EditorPosition): void {
+		const start = positionToOffset(this.value, from);
+		const end = positionToOffset(this.value, to ?? from);
+		this.value = `${this.value.slice(0, start)}${replacement}${this.value.slice(end)}`;
+		this.cursor = offsetToPosition(this.value, start + replacement.length);
+		this.selection = null;
+	}
+}
+
 export class MarkdownView {
 	file: TFile | null = null;
+	editor = new Editor();
 
 	constructor(_leaf?: WorkspaceLeaf) {}
 }
@@ -239,6 +337,58 @@ export interface Command {
 	id: string;
 	name: string;
 	callback?: () => unknown;
+	editorCallback?: (editor: Editor, ctx: MarkdownView) => unknown;
+}
+
+export interface FuzzyMatch<T> {
+	item: T;
+	match: { score: number; matches: [number, number][] };
+}
+
+export abstract class EditorSuggest<T> {
+	app: App;
+	context: (EditorSuggestTriggerInfo & { editor: Editor; file: TFile }) | null = null;
+
+	constructor(app: App) {
+		this.app = app;
+	}
+
+	abstract onTrigger(cursor: EditorPosition, editor: Editor, file: TFile | null): EditorSuggestTriggerInfo | null;
+	abstract getSuggestions(context: EditorSuggestTriggerInfo & { editor: Editor; file: TFile }): T[] | Promise<T[]>;
+	abstract renderSuggestion(value: T, el: HTMLElement): void;
+	abstract selectSuggestion(value: T, evt: MouseEvent | KeyboardEvent): void;
+}
+
+export interface EditorSuggestTriggerInfo {
+	start: EditorPosition;
+	end: EditorPosition;
+	query: string;
+}
+
+export type EditorSuggestContext = EditorSuggestTriggerInfo & { editor: Editor; file: TFile };
+
+export abstract class FuzzySuggestModal<T> {
+	app: App;
+	placeholder = "";
+	emptyStateText = "";
+
+	constructor(app: App) {
+		this.app = app;
+	}
+
+	setPlaceholder(placeholder: string): void {
+		this.placeholder = placeholder;
+	}
+
+	open(): void {
+		openedSuggestModals.push(this);
+	}
+
+	close(): void {}
+
+	abstract getItems(): T[];
+	abstract getItemText(item: T): string;
+	abstract onChooseItem(item: T, evt: MouseEvent | KeyboardEvent): void;
 }
 
 export class Plugin {
@@ -248,6 +398,7 @@ export class Plugin {
 	settingTabs: PluginSettingTab[] = [];
 	ribbonIcons: { icon: string; title: string; callback: (evt: MouseEvent) => unknown }[] = [];
 	codeBlockProcessors = new Map<string, (source: string, el: HTMLElement, ctx: { sourcePath: string }) => unknown>();
+	editorSuggests: EditorSuggest<unknown>[] = [];
 	private data: unknown = null;
 
 	constructor(app: App, manifest: PluginManifest) {
@@ -282,6 +433,10 @@ export class Plugin {
 	addCommand(command: Command): Command {
 		this.commands.set(command.id, command);
 		return command;
+	}
+
+	registerEditorSuggest(editorSuggest: EditorSuggest<unknown>): void {
+		this.editorSuggests.push(editorSuggest);
 	}
 
 	addSettingTab(settingTab: PluginSettingTab): void {

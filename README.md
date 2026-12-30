@@ -19,6 +19,7 @@ The plugin uses a Raindrop.io access token and the official Raindrop.io REST API
 - **Note-aware filtering**: Let the explorer follow the active note by turning note tags and external links into a Raindrop.io search term.
 - **Manual search**: Search Raindrop.io directly with keywords, `#tag` filters, exact phrases, or operators such as `type:article`, `notag:true`, and `created:2024-01`.
 - **Note blocks**: Render saved Raindrop.io links inline from fenced `raindrop` code blocks.
+- **Insert suggestions**: Insert a collection view from a suggestion list, or pick a collection while editing a `raindrop` block.
 - **Configurable tag clicks**: Choose whether tags on rendered Raindrop.io items search Obsidian notes, filter the explorer, or do nothing.
 - **Native Obsidian UI**: Uses Obsidian commands, a ribbon icon, theme-friendly styling, and no hidden telemetry.
 
@@ -29,7 +30,7 @@ The plugin uses a Raindrop.io access token and the official Raindrop.io REST API
 3. Open **Settings → Community plugins**, then select **Raindrop.io**.
 4. Select **Access token**, then create or choose an Obsidian secret that contains the token.
 5. Use **Open explorer** from the command palette or ribbon icon.
-6. Optionally add a `raindrop` block to a note for inline results.
+6. Optionally add a `raindrop` block to a note for inline results, or run **Insert collection**.
 
 The access token is stored in Obsidian secret storage and sent only to the Raindrop.io REST API. If you update from an earlier version, the plugin migrates the saved token into secret storage the next time it loads.
 
@@ -89,6 +90,8 @@ show: collection
 
 You can combine `tag` and `search`; the plugin joins them into one Raindrop.io search term.
 
+To insert a collection view, run **Insert collection** from the command palette while editing a note, then select a collection. The plugin inserts a `raindrop` block for that collection at the cursor. While editing a `raindrop` block, type `collection:` to see collection suggestions and insert the matching collection ID.
+
 ## Settings
 
 - **Access token**: Obsidian secret used for Raindrop.io API requests. Create a new secret or select an existing one that contains your Raindrop.io access token.
@@ -116,6 +119,7 @@ Tag click behavior options:
 
 - **Open explorer**: Opens the Raindrop.io explorer side pane.
 - **Refresh explorer**: Reloads open explorer panes.
+- **Insert collection**: Opens a suggestion list of Raindrop.io collections and inserts a `raindrop` block for the selected collection at the cursor.
 
 ## Search syntax
 

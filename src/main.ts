@@ -1,12 +1,15 @@
 import { MarkdownView, Notice, Plugin, TFile } from "obsidian";
 import { parseRaindropBlock } from "./block-parser";
+import { toInsertableCollections, type RaindropCollectionOption } from "./collections";
 import { RAINDROP_CODE_BLOCK, RAINDROP_VIEW_TYPE } from "./constants";
 import {
 	RAINDROP_FAVICON_ICON_ID,
 	registerRaindropIcons,
 	unregisterRaindropIcons,
 } from "./icons";
+import { openInsertCollectionModal } from "./insert-collection";
 import { RaindropApi } from "./raindrop-api";
+import { RaindropCollectionEditorSuggest } from "./raindrop-editor-suggest";
 import { buildRaindropSearchQuery, formatRaindropTagFilter } from "./raindrop-search";
 import { RaindropSideView } from "./raindrop-view";
 import { DEFAULT_DISPLAY_FIELDS, renderRaindropItems, renderRaindropStatus, resolveRaindropDisplayFields } from "./renderer";
@@ -61,6 +64,16 @@ export default class RaindropViewPlugin extends Plugin {
 				void this.refreshRaindropViews();
 			},
 		});
+
+		this.addCommand({
+			id: "insert-raindrop-collection",
+			name: "Insert collection",
+			editorCallback: (editor) => {
+				void openInsertCollectionModal(this, editor);
+			},
+		});
+
+		this.registerEditorSuggest(new RaindropCollectionEditorSuggest(this));
 
 		this.addSettingTab(new RaindropSettingTab(this.app, this));
 
@@ -134,6 +147,20 @@ export default class RaindropViewPlugin extends Plugin {
 			});
 
 		return this.collectionTitlesRequest;
+	}
+
+	async listInsertableCollections(): Promise<RaindropCollectionOption[]> {
+		const api = new RaindropApi(await this.getAccessToken());
+		if (!api.isConfigured) {
+			throw new Error("Add a Raindrop.io access token under Access token in plugin settings.");
+		}
+
+		const titles = await this.getCollectionTitles(api);
+		if (!titles) {
+			throw new Error("Could not load Raindrop.io collections.");
+		}
+
+		return toInsertableCollections(titles);
 	}
 
 	async openRaindropView(searchQuery?: string, context?: string): Promise<void> {

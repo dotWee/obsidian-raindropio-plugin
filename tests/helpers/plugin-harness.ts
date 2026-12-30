@@ -126,6 +126,7 @@ export async function createPluginHarness(options: HarnessOptions = {}): Promise
 		const leaf = new WorkspaceLeaf(app.workspace, app);
 		const view = new MarkdownView(leaf);
 		view.file = file;
+		view.editor.setValue(content);
 		leaf.view = view;
 		app.workspace.leaves.push(leaf);
 		app.workspace.activeLeaf = leaf;
@@ -151,7 +152,7 @@ export async function createPluginHarness(options: HarnessOptions = {}): Promise
 		},
 		async runCommand(id) {
 			const command = mockPlugin.commands.get(id);
-			if (!command?.callback) throw new Error(`Missing command ${id}`);
+			if (!command) throw new Error(`Missing command ${id}`);
 			if (id === "open-raindrop-view") {
 				await plugin.openRaindropView();
 				return;
@@ -160,6 +161,13 @@ export async function createPluginHarness(options: HarnessOptions = {}): Promise
 				await plugin.refreshRaindropViews();
 				return;
 			}
+			if (command.editorCallback) {
+				const markdownView = app.workspace.getActiveViewOfType(MarkdownView);
+				if (!markdownView) throw new Error("Insert commands need an active Markdown view.");
+				await command.editorCallback(markdownView.editor, markdownView);
+				return;
+			}
+			if (!command.callback) throw new Error(`Missing command ${id}`);
 			await command.callback();
 		},
 		async renderCodeBlock(source, sourcePath = "Notes/Inbox.md") {
