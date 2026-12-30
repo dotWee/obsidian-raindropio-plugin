@@ -164,8 +164,11 @@ npm run dev
 Quality checks:
 
 ```bash
+npm test
 npm run lint
 ```
+
+`npm test` runs unit tests and plugin-level end-to-end tests against a mocked Obsidian workspace. Use `npm run test:unit` or `npm run test:e2e` to run one suite.
 
 ## License
 

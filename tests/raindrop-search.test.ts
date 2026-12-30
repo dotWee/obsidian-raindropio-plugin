@@ -43,4 +43,19 @@ describe("buildRaindropSearchQuery", () => {
 	it("trims empty query parts", () => {
 		expect(buildRaindropSearchQuery({ search: "   ", tags: [] })).toBeUndefined();
 	});
+
+	it("can match any of the provided tags", () => {
+		expect(
+			buildRaindropSearchQuery({
+				tags: ["docs", "obsidian"],
+				matchAnyTags: true,
+			}),
+		).toBe("#docs #obsidian match:OR");
+	});
+});
+
+describe("formatRaindropTagFilter escaping", () => {
+	it("escapes backslashes in quoted tags", () => {
+		expect(formatRaindropTagFilter("path\\name")).toBe('#"path\\\\name"');
+	});
 });

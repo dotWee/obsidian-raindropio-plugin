@@ -27,6 +27,18 @@ describe("getNoteRaindropReferences", () => {
 			urls: [],
 		});
 	});
+
+	it("strips trailing punctuation and keeps markdown link titles out of the url", () => {
+		const source = [
+			'[Docs](https://example.com/docs "Official docs")',
+			"See https://raindrop.io/item).",
+		].join("\n");
+
+		expect(getNoteRaindropReferences(source, null).urls).toEqual([
+			"https://example.com/docs",
+			"https://raindrop.io/item",
+		]);
+	});
 });
 
 describe("getUrlKey", () => {

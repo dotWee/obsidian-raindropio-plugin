@@ -27,8 +27,11 @@ jobs:
       - name: Build plugin
         run: npm run build
 
-      - name: Test plugin
-        run: npm test
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e
 
       - name: Lint plugin
         run: npm run lint
